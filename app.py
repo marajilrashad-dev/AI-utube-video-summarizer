@@ -1,3 +1,4 @@
+import os
 import re
 
 import streamlit as st
@@ -31,10 +32,27 @@ def get_video_id(url):
     return match.group(1) if match else None
 
 
+def get_proxy_url():
+    """Optional proxy (set PROXY_URL in Streamlit secrets) to avoid YouTube IP blocks."""
+    try:
+        return st.secrets["PROXY_URL"]
+    except Exception:
+        return os.environ.get("PROXY_URL")
+
+
 def get_transcript(video_id):
     """Fetch the video's text. Works with old and new versions of the library."""
     try:
-        data = YouTubeTranscriptApi().fetch(video_id)
+        proxy_url = get_proxy_url()
+        if proxy_url:
+            from youtube_transcript_api.proxies import GenericProxyConfig
+
+            api = YouTubeTranscriptApi(
+                proxy_config=GenericProxyConfig(http_url=proxy_url, https_url=proxy_url)
+            )
+        else:
+            api = YouTubeTranscriptApi()
+        data = api.fetch(video_id)
         return " ".join(item.text for item in data)
     except AttributeError:
         data = YouTubeTranscriptApi.get_transcript(video_id)
