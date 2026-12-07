@@ -53,26 +53,21 @@ def ask_groq(client, messages):
 
 # ---------- Input ----------
 video_url = st.text_input("Paste a YouTube link")
-pasted_text = st.text_area("...or paste the transcript here", height=150)
 
 if st.button("Summarize"):
     if not api_key:
         st.error("Please enter your Groq API key in the sidebar.")
-    elif not video_url and not pasted_text.strip():
-        st.error("Please paste a YouTube link or a transcript.")
+    elif not video_url.strip():
+        st.error("Please paste a YouTube link.")
     else:
         try:
             with st.spinner("Working on it..."):
-                if pasted_text.strip():
-                    transcript = pasted_text.strip()
-                else:
-                    video_id = get_video_id(video_url)
-                    if not video_id:
-                        st.error("That does not look like a valid YouTube link.")
-                        st.stop()
-                    transcript = get_transcript(video_id)
+                video_id = get_video_id(video_url)
+                if not video_id:
+                    st.error("That does not look like a valid YouTube link.")
+                    st.stop()
 
-                transcript = transcript[:MAX_CHARS]
+                transcript = get_transcript(video_id)[:MAX_CHARS]
                 client = Groq(api_key=api_key)
 
                 prompt = (
