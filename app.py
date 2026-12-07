@@ -9,7 +9,7 @@ from youtube_transcript_api import (
     YouTubeTranscriptApi,
 )
 
-MODEL = "llama-3.3-70b-versatile"
+MODEL = "openai/gpt-oss-120b"  # if Groq retires it, check console.groq.com/docs/models
 MAX_CHARS = 15000  # keeps the transcript small enough for the free Groq limits
 
 st.set_page_config(page_title="YouTube Video Summarizer", page_icon="🎬")
