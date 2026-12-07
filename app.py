@@ -3,7 +3,11 @@ import re
 
 import streamlit as st
 from groq import Groq
-from youtube_transcript_api import YouTubeTranscriptApi
+from youtube_transcript_api import (
+    NoTranscriptFound,
+    TranscriptsDisabled,
+    YouTubeTranscriptApi,
+)
 
 MODEL = "llama-3.3-70b-versatile"
 MAX_CHARS = 15000  # keeps the transcript small enough for the free Groq limits
@@ -100,6 +104,11 @@ if st.button("Summarize"):
             st.session_state.transcript = transcript
             st.session_state.summary = summary
             st.session_state.chat = []
+        except (TranscriptsDisabled, NoTranscriptFound):
+            st.error(
+                "This video has no subtitles (captions), so I cannot read it. "
+                "Please try a video that shows the CC button in the YouTube player."
+            )
         except Exception as e:
             st.error(f"Something went wrong: {e}")
 
